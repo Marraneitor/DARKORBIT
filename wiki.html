@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>[ORO] Wiki — DarkOrbit Classic 2008</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: #06070c;
+      background-image:
+        radial-gradient(ellipse at 25% 35%, rgba(251,191,36,.05) 0%, transparent 55%),
+        radial-gradient(ellipse at 75% 75%, rgba(180,83,9,.06) 0%, transparent 55%);
+      color: #e2e8f0;
+      font-family: system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+
+    /* ── stars ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Ccircle cx='50' cy='30' r='1' fill='%23ffffff1a'/%3E%3Ccircle cx='120' cy='90' r='0.8' fill='%23fbbf2415'/%3E%3Ccircle cx='200' cy='15' r='1.2' fill='%23ffffff1a'/%3E%3Ccircle cx='320' cy='60' r='0.7' fill='%23fbbf2412'/%3E%3Ccircle cx='370' cy='130' r='1' fill='%23ffffff18'/%3E%3Ccircle cx='80' cy='200' r='0.9' fill='%23ffffff15'/%3E%3Ccircle cx='250' cy='250' r='1.1' fill='%23fbbf2418'/%3E%3Ccircle cx='150' cy='320' r='0.8' fill='%23ffffff12'/%3E%3Ccircle cx='340' cy='290' r='1' fill='%23ffffff1a'/%3E%3Ccircle cx='30' cy='370' r='0.7' fill='%23fbbf2415'/%3E%3Ccircle cx='290' cy='370' r='1.2' fill='%23ffffff18'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .page { position: relative; z-index: 1; max-width: 980px; margin: 0 auto; padding: 0 1rem 5rem; }
+
+    /* ── header ── */
+    header {
+      text-align: center;
+      padding: 2.5rem 1rem 1.5rem;
+      position: relative;
+    }
+    .back-btn {
+      position: absolute;
+      left: 0; top: 50%;
+      transform: translateY(-50%);
+      display: inline-flex; align-items: center; gap: .4rem;
+      background: rgba(0,0,0,.7);
+      border: 1px solid rgba(251,191,36,.35);
+      color: #fbbf24;
+      padding: .45rem .9rem;
+      border-radius: .5rem;
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: background .2s, box-shadow .2s;
+    }
+    .back-btn:hover { background: rgba(251,191,36,.12); box-shadow: 0 0 10px rgba(251,191,36,.15); }
+
+    .header-rule { display:flex;align-items:center;justify-content:center;gap:10px;opacity:.7;margin-bottom:1rem; }
+    .header-rule-line { height:1px;width:80px; }
+    .header-rule-line-l { background:linear-gradient(to right,transparent,#fbbf24); }
+    .header-rule-line-r { background:linear-gradient(to left,transparent,#fbbf24); }
+
+    .title-frame {
+      display: inline-block;
+      position: relative;
+      padding: 16px 40px 14px;
+      background: rgba(0,0,0,.82);
+      border: 2px solid #111;
+      box-shadow: 0 0 0 1px rgba(251,191,36,.55), 0 0 0 4px rgba(0,0,0,.9), 0 0 0 5px rgba(251,191,36,.2), 0 0 40px rgba(251,191,36,.1);
+    }
+    .title-frame span.corner {
+      position: absolute; width: 12px; height: 12px;
+    }
+    .title-frame span.corner.tl { top:-1px;left:-1px;border-top:2px solid #fbbf24;border-left:2px solid #fbbf24; }
+    .title-frame span.corner.tr { top:-1px;right:-1px;border-top:2px solid #fbbf24;border-right:2px solid #fbbf24; }
+    .title-frame span.corner.bl { bottom:-1px;left:-1px;border-bottom:2px solid #fbbf24;border-left:2px solid #fbbf24; }
+    .title-frame span.corner.br { bottom:-1px;right:-1px;border-bottom:2px solid #fbbf24;border-right:2px solid #fbbf24; }
+
+    .oro-tag {
+      display: inline-block; background:#000; border:1px solid #fbbf24;
+      color:#fbbf24; padding:1px 10px; font-size:.6rem; font-weight:900;
+      letter-spacing:.2em; font-family:monospace; margin-bottom:6px;
+    }
+    .main-title {
+      font-size:1.5rem; font-weight:900; letter-spacing:.18em; text-transform:uppercase;
+      background:linear-gradient(180deg,#fde68a 0%,#fbbf24 50%,#b45309 100%);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+      line-height:1.1;
+    }
+    .subtitle { font-size:.55rem; letter-spacing:.25em; color:#57534e; text-transform:uppercase; font-family:monospace; margin-top:6px; }
+
+    /* ── TOC sidebar ── */
+    .layout { display: flex; gap: 1.5rem; align-items: flex-start; margin-top: 2rem; }
+    .toc {
+      position: sticky; top: 1rem;
+      width: 200px; flex-shrink: 0;
+      background: rgba(0,0,0,.7);
+      border: 1px solid rgba(251,191,36,.2);
+      border-radius: 12px;
+      padding: 1rem;
+    }
+    .toc h3 { font-size: .6rem; letter-spacing: .15em; color: #78716c; text-transform: uppercase; font-weight: 700; margin-bottom: .75rem; }
+    .toc a {
+      display: block; color: #94a3b8; font-size: .72rem; padding: .3rem .4rem;
+      border-radius: .35rem; text-decoration: none; transition: color .15s, background .15s;
+      border-left: 2px solid transparent;
+    }
+    .toc a:hover { color: #fbbf24; background: rgba(251,191,36,.06); border-left-color: rgba(251,191,36,.4); }
+
+    .content { flex: 1; min-width: 0; }
+
+    /* ── sections ── */
+    .wiki-section {
+      background: rgba(5,5,8,.88);
+      border: 1px solid rgba(251,191,36,.18);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      backdrop-filter: blur(10px);
+    }
+    .section-header {
+      display: flex; align-items: center; gap: .75rem;
+      border-bottom: 1px solid rgba(251,191,36,.12);
+      padding-bottom: .75rem; margin-bottom: 1.25rem;
+    }
+    .section-icon {
+      width: 34px; height: 34px; border-radius: 8px;
+      background: rgba(251,191,36,.1); border: 1px solid rgba(251,191,36,.25);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .section-title { font-size: 1rem; font-weight: 800; color: #fbbf24; letter-spacing: .05em; }
+    .section-desc { font-size: .72rem; color: #64748b; margin-top: .2rem; }
+
+    /* ── note box ── */
+    .note {
+      background: rgba(251,191,36,.05);
+      border: 1px solid rgba(251,191,36,.15);
+      border-left: 3px solid #fbbf24;
+      border-radius: 8px;
+      padding: .75rem 1rem;
+      font-size: .75rem;
+      color: #a78b4e;
+      margin-bottom: 1.25rem;
+      line-height: 1.6;
+    }
+
+    /* ── tables ── */
+    .wiki-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: .78rem; }
+    .wiki-table thead th {
+      background: rgba(251,191,36,.08);
+      color: #fbbf24;
+      font-weight: 700;
+      font-size: .62rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      padding: .6rem .8rem;
+      border-bottom: 1px solid rgba(251,191,36,.2);
+      text-align: right;
+      white-space: nowrap;
+    }
+    .wiki-table thead th:first-child { text-align: left; border-radius: 8px 0 0 0; }
+    .wiki-table thead th:last-child  { border-radius: 0 8px 0 0; }
+    .wiki-table tbody tr { transition: background .15s; }
+    .wiki-table tbody tr:hover td { background: rgba(251,191,36,.04); }
+    .wiki-table tbody tr:last-child td { border-bottom: none; }
+    .wiki-table td {
+      padding: .55rem .8rem;
+      border-bottom: 1px solid rgba(251,191,36,.06);
+      color: #cbd5e1;
+      text-align: right;
+      white-space: nowrap;
+    }
+    .wiki-table td:first-child { text-align: left; color: #e2e8f0; font-weight: 600; }
+    .wiki-table .total-row td { color: #fbbf24; font-weight: 800; background: rgba(251,191,36,.06); border-top: 1px solid rgba(251,191,36,.2); }
+    .wiki-table .highlight { color: #fde68a; }
+    .wiki-table .premium { color: #86efac; }
+    .num { font-family: 'Courier New', monospace; }
+
+    /* ── level list ── */
+    .level-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px,1fr)); gap: .5rem; }
+    .level-item {
+      display: flex; align-items: center; gap: .75rem;
+      background: rgba(251,191,36,.04);
+      border: 1px solid rgba(251,191,36,.1);
+      border-radius: 8px;
+      padding: .55rem .85rem;
+      transition: border-color .15s, background .15s;
+    }
+    .level-item:hover { border-color: rgba(251,191,36,.3); background: rgba(251,191,36,.08); }
+    .level-num {
+      background: rgba(251,191,36,.12); border: 1px solid rgba(251,191,36,.3);
+      color: #fbbf24; font-weight: 900; font-size: .7rem;
+      min-width: 36px; text-align: center;
+      border-radius: 6px; padding: .2rem .3rem; font-family: monospace;
+    }
+    .level-exp { color: #fbbf24; font-family: monospace; font-size: .72rem; font-weight: 700; }
+    .level-note { color: #64748b; font-size: .65rem; margin-top: .15rem; }
+
+    /* ── alien tabs ── */
+    .alien-tab {
+      padding: .25rem .7rem;
+      font-size: .58rem; font-weight: 800;
+      letter-spacing: .08em; text-transform: uppercase;
+      background: rgba(251,191,36,.06);
+      border: 1px solid rgba(251,191,36,.2);
+      color: #78716c; border-radius: .4rem;
+      cursor: pointer; transition: all .15s;
+    }
+    .alien-tab:hover { background: rgba(251,191,36,.12); color: #fbbf24; }
+    .active-atab { background: rgba(251,191,36,.15) !important; border-color: rgba(251,191,36,.55) !important; color: #fbbf24 !important; box-shadow: 0 0 8px rgba(251,191,36,.12); }
+    .panel-sub-label {
+      font-size: .62rem; font-weight: 700; letter-spacing: .12em;
+      text-transform: uppercase; color: #a16207; opacity: .9;
+      margin-bottom: .65rem; padding-bottom: .4rem;
+      border-bottom: 1px solid rgba(251,191,36,.1);
+    }
+
+    /* ── scrollbar ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(251,191,36,.25); border-radius: 3px; }
+
+    @media (max-width: 640px) {
+      .layout { flex-direction: column; }
+      .toc { width: 100%; position: static; }
+      .back-btn { position: static; transform: none; margin-bottom: 1rem; display: inline-flex; }
+      header { padding-top: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <header>
+    <a href="index.html" class="back-btn">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1L3 6l5 5"/></svg>
+      Volver
+    </a>
+
+    <div class="header-rule">
+      <div class="header-rule-line header-rule-line-l"></div>
+      <svg width="11" height="11" viewBox="0 0 14 14" fill="#fbbf24"><polygon points="7,0 8.5,5.5 14,7 8.5,8.5 7,14 5.5,8.5 0,7 5.5,5.5"/></svg>
+      <svg width="7" height="7" viewBox="0 0 8 8" fill="#f59e0b"><polygon points="4,0 5,3 8,4 5,5 4,8 3,5 0,4 3,3"/></svg>
+      <svg width="11" height="11" viewBox="0 0 14 14" fill="#fbbf24"><polygon points="7,0 8.5,5.5 14,7 8.5,8.5 7,14 5.5,8.5 0,7 5.5,5.5"/></svg>
+      <div class="header-rule-line header-rule-line-r"></div>
+    </div>
+
+    <div class="title-frame">
+      <span class="corner tl"></span><span class="corner tr"></span>
+      <span class="corner bl"></span><span class="corner br"></span>
+      <div><span class="oro-tag">[ORO]</span></div>
+      <div class="main-title">WIKI DE CLAN</div>
+      <p class="subtitle">DarkOrbit Classic 2008 &bull; Guía de referencia</p>
+    </div>
+
+    <div class="header-rule" style="margin-top:1rem;margin-bottom:0">
+      <div class="header-rule-line header-rule-line-l"></div>
+      <div style="width:5px;height:5px;background:#fbbf24;transform:rotate(45deg)"></div>
+      <svg width="7" height="7" viewBox="0 0 8 8" fill="#f59e0b"><polygon points="4,0 5,3 8,4 5,5 4,8 3,5 0,4 3,3"/></svg>
+      <div style="width:5px;height:5px;background:#fbbf24;transform:rotate(45deg)"></div>
+      <div class="header-rule-line header-rule-line-r"></div>
+    </div>
+  </header>
+
+  <div class="layout">
+
+    <!-- TOC -->
+    <nav class="toc">
+      <h3>&#9670; Contenido</h3>
+      <a href="#iris">Costos Iris</a>
+      <a href="#flax">Costos Flax</a>
+      <a href="#full-elite">Nave Full Elite</a>
+      <a href="#aliens">Aliens</a>
+      <a href="#niveles">Niveles</a>
+    </nav>
+
+    <div class="content">
+
+      <!-- ══ IRIS ══ -->
+      <section class="wiki-section" id="iris">
+        <div class="section-header">
+          <div class="section-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="3" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="21"/><line x1="3" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="21" y2="12"/></svg>
+          </div>
+          <div>
+            <p class="section-title">Costos de Iris</p>
+            <p class="section-desc">Precio en Uridium por dron Iris — normal y con descuento premium (5%)</p>
+          </div>
+        </div>
+        <table class="wiki-table">
+          <thead>
+            <tr>
+              <th>Nº</th>
+              <th>Precio Normal</th>
+              <th>Acumulado Normal</th>
+              <th class="premium">Precio Premium</th>
+              <th class="premium">Acumulado Premium</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1º</td><td class="num">15,000</td><td class="num">15,000</td><td class="num premium">14,250</td><td class="num premium">14,250</td></tr>
+            <tr><td>2º</td><td class="num">24,000</td><td class="num">39,000</td><td class="num premium">22,800</td><td class="num premium">37,050</td></tr>
+            <tr><td>3º</td><td class="num">42,000</td><td class="num">81,000</td><td class="num premium">39,900</td><td class="num premium">76,950</td></tr>
+            <tr><td>4º</td><td class="num">60,000</td><td class="num">141,000</td><td class="num premium">57,000</td><td class="num premium">133,950</td></tr>
+            <tr><td>5º</td><td class="num">84,000</td><td class="num">225,000</td><td class="num premium">79,800</td><td class="num premium">213,750</td></tr>
+            <tr><td>6º</td><td class="num">96,000</td><td class="num">321,000</td><td class="num premium">91,200</td><td class="num premium">304,950</td></tr>
+            <tr><td>7º</td><td class="num">126,000</td><td class="num">447,000</td><td class="num premium">119,700</td><td class="num premium">424,650</td></tr>
+            <tr class="total-row"><td>8º (Full)</td><td class="num">200,000</td><td class="num highlight">647,000</td><td class="num premium">190,000</td><td class="num highlight">614,650</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- ══ FLAX ══ -->
+      <section class="wiki-section" id="flax">
+        <div class="section-header">
+          <div class="section-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          </div>
+          <div>
+            <p class="section-title">Costos de Flax</p>
+            <p class="section-desc">Precio en Créditos por dron Flax — coste acumulado total</p>
+          </div>
+        </div>
+        <table class="wiki-table">
+          <thead>
+            <tr>
+              <th>Nº</th>
+              <th>Precio (Créditos)</th>
+              <th>Acumulado (Créditos)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1º</td><td class="num">100,000</td><td class="num">100,000</td></tr>
+            <tr><td>2º</td><td class="num">200,000</td><td class="num">300,000</td></tr>
+            <tr><td>3º</td><td class="num">400,000</td><td class="num">700,000</td></tr>
+            <tr><td>4º</td><td class="num">800,000</td><td class="num">1,500,000</td></tr>
+            <tr><td>5º</td><td class="num">1,600,000</td><td class="num">3,100,000</td></tr>
+            <tr><td>6º</td><td class="num">3,200,000</td><td class="num">6,300,000</td></tr>
+            <tr><td>7º</td><td class="num">6,400,000</td><td class="num">12,700,000</td></tr>
+            <tr class="total-row"><td>8º (Full)</td><td class="num">12,800,000</td><td class="num highlight">25,500,000</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- ══ FULL ELITE ══ -->
+      <section class="wiki-section" id="full-elite">
+        <div class="section-header">
+          <div class="section-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
+          <div>
+            <p class="section-title">Nave Full Elite (FE)</p>
+            <p class="section-desc">Costo total de un Goliath FE — 31 LF-3 · 16 BO2 · 8 Iris</p>
+          </div>
+        </div>
+        <div class="note">
+          En 2008–2009, ser <strong style="color:#fbbf24">"Full Elite"</strong> significaba tener un <strong>Goliath</strong> con los <strong>8 Iris</strong>, <strong>31 LF-3</strong> y <strong>16 BO2</strong>. Cada LF-3 y escudo BO2 costaba <strong>10,000 Uridium</strong>. Los 15 LF-3 de la nave + 16 para los 8 drones (×2 cada uno) completan los 31 total.
+        </div>
+        <table class="wiki-table">
+          <thead>
+            <tr>
+              <th>Artículo</th>
+              <th>Cantidad</th>
+              <th>Costo Normal (Uridium)</th>
+              <th class="premium">Costo Premium (−5%)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Goliath</td><td class="num">1</td><td class="num">80,000</td><td class="num premium">76,000</td></tr>
+            <tr><td>Láser LF-3</td><td class="num">31</td><td class="num">310,000</td><td class="num premium">294,500</td></tr>
+            <tr><td>Escudo BO2</td><td class="num">16</td><td class="num">160,000</td><td class="num premium">152,000</td></tr>
+            <tr><td>Drones Iris</td><td class="num">8</td><td class="num">647,000</td><td class="num premium">614,650</td></tr>
+            <tr class="total-row"><td>TOTAL</td><td>—</td><td class="num highlight">1,197,000</td><td class="num highlight">1,137,150</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- ══ ALIENS ══ -->
+      <section class="wiki-section" id="aliens">
+        <div class="section-header" style="flex-wrap:wrap;gap:.5rem;align-items:center">
+          <div class="section-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2"><path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7z"/><circle cx="12" cy="9" r="2"/></svg>
+          </div>
+          <div style="flex:1;min-width:120px">
+            <p class="section-title">Aliens</p>
+            <p class="section-desc">Estadísticas y recompensas — selecciona categoría</p>
+          </div>
+          <div style="display:flex;gap:.35rem;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end">
+            <button onclick="switchAlienTab('normal')" id="atab-normal" class="alien-tab active-atab">ALIEN NORMAL</button>
+            <button onclick="switchAlienTab('boss')" id="atab-boss" class="alien-tab">ALIEN BOSS</button>
+            <button onclick="switchAlienTab('uber')" id="atab-uber" class="alien-tab">ALIEN UBER</button>
+          </div>
+        </div>
+
+        <!-- ── NORMAL ── -->
+        <div id="apanel-normal">
+          <p class="panel-sub-label">Vida &amp; Estadísticas</p>
+          <div style="overflow-x:auto;margin-bottom:1.25rem">
+            <table class="wiki-table">
+              <thead><tr><th>Alien</th><th>Vida (HP)</th><th>Escudo</th><th>Uridium</th><th>Créditos</th><th>Exp.</th><th>Honor</th></tr></thead>
+              <tbody>
+                <tr><td>Streuner</td><td class="num">800</td><td class="num">400</td><td class="num">1</td><td class="num">400</td><td class="num">400</td><td class="num">2</td></tr>
+                <tr><td>Lordakia</td><td class="num">2,000</td><td class="num">2,000</td><td class="num">2</td><td class="num">800</td><td class="num">800</td><td class="num">4</td></tr>
+                <tr><td>Saimon</td><td class="num">6,000</td><td class="num">3,000</td><td class="num">4</td><td class="num">1,600</td><td class="num">1,600</td><td class="num">8</td></tr>
+                <tr><td>Mordon</td><td class="num">20,000</td><td class="num">10,000</td><td class="num">8</td><td class="num">6,400</td><td class="num">3,200</td><td class="num">16</td></tr>
+                <tr><td>Devolarium</td><td class="num">100,000</td><td class="num">100,000</td><td class="num">16</td><td class="num">51,200</td><td class="num">6,400</td><td class="num">32</td></tr>
+                <tr><td>Sibelon</td><td class="num">200,000</td><td class="num">200,000</td><td class="num">32</td><td class="num">102,400</td><td class="num">12,800</td><td class="num">64</td></tr>
+                <tr><td>Sibelonit</td><td class="num">40,000</td><td class="num">40,000</td><td class="num">12</td><td class="num">12,800</td><td class="num">3,200</td><td class="num">16</td></tr>
+                <tr><td>Kristallin</td><td class="num">50,000</td><td class="num">40,000</td><td class="num">16</td><td class="num">12,800</td><td class="num">6,400</td><td class="num">32</td></tr>
+                <tr><td>Kristallon</td><td class="num">400,000</td><td class="num">400,000</td><td class="num">128</td><td class="num">400,000</td><td class="num">51,200</td><td class="num">256</td></tr>
+                <tr class="total-row"><td>Cubikon</td><td class="num">1,600,000</td><td class="num">1,200,000</td><td class="num">1,024</td><td class="num">1,638,400</td><td class="num">512,000</td><td class="num">4,096</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="panel-sub-label">Cajas de Materia</p>
+          <div style="overflow-x:auto">
+            <table class="wiki-table">
+              <thead><tr><th>Alien</th><th>Prometium</th><th>Endurium</th><th>Terbium</th><th>Prometid</th><th>Duranium</th><th>Promerium</th></tr></thead>
+              <tbody>
+                <tr><td>Streuner</td><td class="num">10</td><td class="num">10</td><td class="num">10</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+                <tr><td>Lordakia</td><td class="num">20</td><td class="num">20</td><td class="num">20</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+                <tr><td>Saimon</td><td class="num">40</td><td class="num">40</td><td class="num">40</td><td class="num">2</td><td class="num">2</td><td class="num">0</td></tr>
+                <tr><td>Mordon</td><td class="num">80</td><td class="num">80</td><td class="num">80</td><td class="num">8</td><td class="num">8</td><td class="num">1</td></tr>
+                <tr><td>Devolarium</td><td class="num">100</td><td class="num">100</td><td class="num">100</td><td class="num">16</td><td class="num">16</td><td class="num">2</td></tr>
+                <tr><td>Sibelon</td><td class="num">200</td><td class="num">200</td><td class="num">200</td><td class="num">32</td><td class="num">32</td><td class="num">4</td></tr>
+                <tr><td>Sibelonit</td><td class="num">100</td><td class="num">100</td><td class="num">100</td><td class="num">8</td><td class="num">8</td><td class="num">1</td></tr>
+                <tr><td>Kristallin</td><td class="num">150</td><td class="num">150</td><td class="num">150</td><td class="num">12</td><td class="num">12</td><td class="num">1</td></tr>
+                <tr><td>Kristallon</td><td class="num">600</td><td class="num">600</td><td class="num">600</td><td class="num">64</td><td class="num">64</td><td class="num">8</td></tr>
+                <tr class="total-row"><td>Cubikon</td><td class="num">1,200</td><td class="num">1,200</td><td class="num">1,200</td><td class="num">512</td><td class="num">512</td><td class="num">128</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ── BOSS ── -->
+        <div id="apanel-boss" style="display:none">
+          <p class="panel-sub-label">Vida &amp; Estadísticas</p>
+          <div style="overflow-x:auto;margin-bottom:1.25rem">
+            <table class="wiki-table">
+              <thead><tr><th>Alien</th><th>Vida (HP)</th><th>Escudo</th><th>Uridium</th><th>Créditos</th><th>Exp.</th><th>Honor</th></tr></thead>
+              <tbody>
+                <tr><td>Boss Streuner</td><td class="num">3,200</td><td class="num">1,600</td><td class="num">4</td><td class="num">1,600</td><td class="num">1,600</td><td class="num">8</td></tr>
+                <tr><td>Boss Lordakia</td><td class="num">8,000</td><td class="num">8,000</td><td class="num">8</td><td class="num">3,200</td><td class="num">3,200</td><td class="num">16</td></tr>
+                <tr><td>Boss Saimon</td><td class="num">24,000</td><td class="num">12,000</td><td class="num">16</td><td class="num">6,400</td><td class="num">6,400</td><td class="num">32</td></tr>
+                <tr><td>Boss Mordon</td><td class="num">80,000</td><td class="num">40,000</td><td class="num">32</td><td class="num">25,600</td><td class="num">12,800</td><td class="num">64</td></tr>
+                <tr><td>Boss Devolarium</td><td class="num">400,000</td><td class="num">400,000</td><td class="num">64</td><td class="num">204,800</td><td class="num">25,600</td><td class="num">128</td></tr>
+                <tr><td>Boss Sibelon</td><td class="num">800,000</td><td class="num">800,000</td><td class="num">128</td><td class="num">409,600</td><td class="num">51,200</td><td class="num">256</td></tr>
+                <tr><td>Boss Sibelonit</td><td class="num">160,000</td><td class="num">160,000</td><td class="num">48</td><td class="num">51,200</td><td class="num">12,800</td><td class="num">64</td></tr>
+                <tr><td>Boss Kristallin</td><td class="num">200,000</td><td class="num">160,000</td><td class="num">64</td><td class="num">51,200</td><td class="num">25,600</td><td class="num">128</td></tr>
+                <tr class="total-row"><td>Boss Kristallon</td><td class="num">1,600,000</td><td class="num">1,600,000</td><td class="num">512</td><td class="num">1,600,000</td><td class="num">204,800</td><td class="num">1,024</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="panel-sub-label">Cajas de Materia</p>
+          <div style="overflow-x:auto">
+            <table class="wiki-table">
+              <thead><tr><th>Alien</th><th>Prometium</th><th>Endurium</th><th>Terbium</th><th>Prometid</th><th>Duranium</th><th>Promerium</th></tr></thead>
+              <tbody>
+                <tr><td>Boss Streuner</td><td class="num">40</td><td class="num">40</td><td class="num">40</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+                <tr><td>Boss Lordakia</td><td class="num">80</td><td class="num">80</td><td class="num">80</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+                <tr><td>Boss Saimon</td><td class="num">160</td><td class="num">160</td><td class="num">160</td><td class="num">8</td><td class="num">8</td><td class="num">0</td></tr>
+                <tr><td>Boss Mordon</td><td class="num">320</td><td class="num">320</td><td class="num">320</td><td class="num">32</td><td class="num">32</td><td class="num">4</td></tr>
+                <tr><td>Boss Devolarium</td><td class="num">400</td><td class="num">400</td><td class="num">400</td><td class="num">64</td><td class="num">64</td><td class="num">8</td></tr>
+                <tr><td>Boss Sibelon</td><td class="num">800</td><td class="num">800</td><td class="num">800</td><td class="num">128</td><td class="num">128</td><td class="num">16</td></tr>
+                <tr><td>Boss Sibelonit</td><td class="num">400</td><td class="num">400</td><td class="num">400</td><td class="num">32</td><td class="num">32</td><td class="num">4</td></tr>
+                <tr><td>Boss Kristallin</td><td class="num">600</td><td class="num">600</td><td class="num">600</td><td class="num">48</td><td class="num">48</td><td class="num">4</td></tr>
+                <tr class="total-row"><td>Boss Kristallon</td><td class="num">2,400</td><td class="num">2,400</td><td class="num">2,400</td><td class="num">256</td><td class="num">256</td><td class="num">32</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ── UBER ── -->
+        <div id="apanel-uber" style="display:none">
+          <p class="panel-sub-label">Vida &amp; Estadísticas</p>
+          <div style="overflow-x:auto;margin-bottom:1.25rem">
+            <table class="wiki-table">
+              <thead><tr><th>Alien</th><th>Vida (HP)</th><th>Escudo</th><th>Uridium</th><th>Créditos</th><th>Exp.</th><th>Honor</th></tr></thead>
+              <tbody>
+                <tr><td>Uber Streuner</td><td class="num">6,400</td><td class="num">3,200</td><td class="num">8</td><td class="num">3,200</td><td class="num">3,200</td><td class="num">16</td></tr>
+                <tr><td>Uber Lordakia</td><td class="num">16,000</td><td class="num">16,000</td><td class="num">16</td><td class="num">6,400</td><td class="num">6,400</td><td class="num">32</td></tr>
+                <tr><td>Uber Saimon</td><td class="num">48,000</td><td class="num">24,000</td><td class="num">32</td><td class="num">12,800</td><td class="num">12,800</td><td class="num">64</td></tr>
+                <tr><td>Uber Mordon</td><td class="num">160,000</td><td class="num">80,000</td><td class="num">64</td><td class="num">51,200</td><td class="num">25,600</td><td class="num">128</td></tr>
+                <tr><td>Uber Devolarium</td><td class="num">800,000</td><td class="num">800,000</td><td class="num">128</td><td class="num">409,600</td><td class="num">51,200</td><td class="num">256</td></tr>
+                <tr><td>Uber Sibelon</td><td class="num">1,600,000</td><td class="num">1,600,000</td><td class="num">256</td><td class="num">819,200</td><td class="num">102,400</td><td class="num">512</td></tr>
+                <tr><td>Uber Sibelonit</td><td class="num">320,000</td><td class="num">320,000</td><td class="num">96</td><td class="num">102,400</td><td class="num">25,600</td><td class="num">128</td></tr>
+                <tr><td>Uber Kristallin</td><td class="num">400,000</td><td class="num">320,000</td><td class="num">128</td><td class="num">102,400</td><td class="num">51,200</td><td class="num">256</td></tr>
+                <tr class="total-row"><td>Uber Kristallon</td><td class="num">3,200,000</td><td class="num">3,200,000</td><td class="num">1,024</td><td class="num">3,200,000</td><td class="num">409,600</td><td class="num">2,048</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="panel-sub-label">Cajas de Materia</p>
+          <div style="overflow-x:auto">
+            <table class="wiki-table">
+              <thead><tr><th>Alien</th><th>Prometium</th><th>Endurium</th><th>Terbium</th><th>Prometid</th><th>Duranium</th><th>Promerium</th></tr></thead>
+              <tbody>
+                <tr><td>Uber Streuner</td><td class="num">80</td><td class="num">80</td><td class="num">80</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+                <tr><td>Uber Lordakia</td><td class="num">160</td><td class="num">160</td><td class="num">160</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+                <tr><td>Uber Saimon</td><td class="num">320</td><td class="num">320</td><td class="num">320</td><td class="num">16</td><td class="num">16</td><td class="num">0</td></tr>
+                <tr><td>Uber Mordon</td><td class="num">640</td><td class="num">640</td><td class="num">640</td><td class="num">64</td><td class="num">64</td><td class="num">8</td></tr>
+                <tr><td>Uber Devolarium</td><td class="num">800</td><td class="num">800</td><td class="num">800</td><td class="num">128</td><td class="num">128</td><td class="num">16</td></tr>
+                <tr><td>Uber Sibelon</td><td class="num">1,600</td><td class="num">1,600</td><td class="num">1,600</td><td class="num">256</td><td class="num">256</td><td class="num">32</td></tr>
+                <tr><td>Uber Sibelonit</td><td class="num">800</td><td class="num">800</td><td class="num">800</td><td class="num">64</td><td class="num">64</td><td class="num">8</td></tr>
+                <tr><td>Uber Kristallin</td><td class="num">1,200</td><td class="num">1,200</td><td class="num">1,200</td><td class="num">96</td><td class="num">96</td><td class="num">8</td></tr>
+                <tr class="total-row"><td>Uber Kristallon</td><td class="num">4,800</td><td class="num">4,800</td><td class="num">4,800</td><td class="num">512</td><td class="num">512</td><td class="num">64</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ══ NIVELES ══ -->
+      <section class="wiki-section" id="niveles">
+        <div class="section-header">
+          <div class="section-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          </div>
+          <div>
+            <p class="section-title">Requerimientos de Niveles</p>
+            <p class="section-desc">Experiencia necesaria y mapas desbloqueados por nivel</p>
+          </div>
+        </div>
+        <div class="level-grid">
+          <div class="level-item"><span class="level-num">Nv. 1</span><div><div class="level-exp">0 Exp.</div><div class="level-note">Mapas X-1 y X-2</div></div></div>
+          <div class="level-item"><span class="level-num">Nv. 2</span><div><div class="level-exp">10,000 Exp.</div><div class="level-note">Acceso a X-3</div></div></div>
+          <div class="level-item"><span class="level-num">Nv. 3</span><div><div class="level-exp">20,000 Exp.</div><div class="level-note">Acceso a X-4</div></div></div>
+          <div class="level-item"><span class="level-num">Nv. 4</span><div><div class="level-exp">40,000 Exp.</div><div class="level-note">—</div></div></div>
+          <div class="level-item"><span class="level-num">Nv. 5</span><div><div class="level-exp">80,000 Exp.</div><div class="level-note">Acceso a X-3 y X-4 enemigos</div></div></div>
+          <div class="level-item"><span class="level-num">Nv. 6</span><div><div class="level-exp">160,000 Exp.</div><div class="level-note">—</div></div></div>
+          <div class="level-item"><span class="level-num">Nv. 7</span><div><div class="level-exp">320,000 Exp.</div><div class="level-note">—</div></div></div>
+          <div class="level-item"><span class="level-num">Nv. 8</span><div><div class="level-exp">640,000 Exp.</div><div class="level-note">Mapas PvP 4-1, 4-2, 4-3</div></div></div>
+          <div class="level-item"><span class="level-num">Nv. 9</span><div><div class="level-exp">1,280,000 Exp.</div><div class="level-note">Mapa PvP 4-4</div></div></div>
+          <div class="level-item"><span class="level-num">Nv. 10</span><div><div class="level-exp">2,560,000 Exp.</div><div class="level-note">Mapas X-5 y PvP 4-5</div></div></div>
+          <div class="level-item"><span class="level-num">Nv. 11</span><div><div class="level-exp">5,120,000 Exp.</div><div class="level-note">Acceso a X-6 y X-7 propios</div></div></div>
+          <div class="level-item"><span class="level-num">Nv. 12</span><div><div class="level-exp">10,240,000 Exp.</div><div class="level-note">Acceso a X-8 propio</div></div></div>
+          <div class="level-item"><span class="level-num">Nv. 13</span><div><div class="level-exp">20,480,000 Exp.</div><div class="level-note">Acceso a X-2 enemigo</div></div></div>
+          <div class="level-item"><span class="level-num">Nv. 14</span><div><div class="level-exp">40,960,000 Exp.</div><div class="level-note">Acceso a X-5 enemigo</div></div></div>
+          <div class="level-item"><span class="level-num">Nv. 15</span><div><div class="level-exp">81,920,000 Exp.</div><div class="level-note">Acceso a X-6 y X-7 enemigos</div></div></div>
+          <div class="level-item"><span class="level-num">Nv. 16</span><div><div class="level-exp">163,840,000 Exp.</div><div class="level-note">X-1 enemigo — Invasión total</div></div></div>
+          <div class="level-item"><span class="level-num">Nv. 17</span><div><div class="level-exp">327,680,000 Exp.</div><div class="level-note">Todos los mapas de la época</div></div></div>
+          <div class="level-item"><span class="level-num">Nv. 18</span><div><div class="level-exp">655,360,000 Exp.</div><div class="level-note">—</div></div></div>
+          <div class="level-item"><span class="level-num">Nv. 19</span><div><div class="level-exp">1,310,720,000 Exp.</div><div class="level-note">—</div></div></div>
+          <div class="level-item"><span class="level-num">Nv. 20</span><div><div class="level-exp">2,621,440,000 Exp.</div><div class="level-note">Nivel máximo</div></div></div>
+        </div>
+      </section>
+
+    </div><!-- /content -->
+  </div><!-- /layout -->
+</div><!-- /page -->
+<script>
+function switchAlienTab(cat) {
+  ['normal','boss','uber'].forEach(function(c) {
+    document.getElementById('apanel-' + c).style.display = c === cat ? '' : 'none';
+    var btn = document.getElementById('atab-' + c);
+    if (c === cat) btn.classList.add('active-atab');
+    else btn.classList.remove('active-atab');
+  });
+}
+</script>
+</body>
+</html>

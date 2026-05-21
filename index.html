@@ -1,0 +1,793 @@
+﻿<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>[ORO] Cazadores de Oro — Registro de Equipamiento</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            space: {
+              900: '#06070c',
+              800: '#0a0a14',
+              700: '#111017',
+              600: '#1a1820',
+              500: '#252330',
+            },
+            oro: {
+              400: '#fde68a',
+              500: '#fbbf24',
+              600: '#f59e0b',
+              700: '#d97706',
+              800: '#b45309',
+              900: '#78350f',
+            }
+          },
+          fontFamily: {
+            mono: ['"Courier New"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #06070c;
+      background-image:
+        radial-gradient(ellipse at 30% 40%, rgba(251,191,36,0.05) 0%, transparent 55%),
+        radial-gradient(ellipse at 70% 80%, rgba(180,83,9,0.06) 0%, transparent 55%);
+    }
+    .star-bg::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Ccircle cx='50' cy='30' r='1' fill='%23ffffff1a'/%3E%3Ccircle cx='120' cy='90' r='0.8' fill='%23fbbf2415'/%3E%3Ccircle cx='200' cy='15' r='1.2' fill='%23ffffff1a'/%3E%3Ccircle cx='320' cy='60' r='0.7' fill='%23fbbf2412'/%3E%3Ccircle cx='370' cy='130' r='1' fill='%23ffffff18'/%3E%3Ccircle cx='80' cy='200' r='0.9' fill='%23ffffff15'/%3E%3Ccircle cx='250' cy='250' r='1.1' fill='%23fbbf2418'/%3E%3Ccircle cx='150' cy='320' r='0.8' fill='%23ffffff12'/%3E%3Ccircle cx='340' cy='290' r='1' fill='%23ffffff1a'/%3E%3Ccircle cx='30' cy='370' r='0.7' fill='%23fbbf2415'/%3E%3Ccircle cx='290' cy='370' r='1.2' fill='%23ffffff18'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+    .glass {
+      background: rgba(5,5,8,0.9);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(251,191,36,0.18);
+    }
+    .neon-border {
+      border: 1px solid rgba(251,191,36,0.35);
+      box-shadow: 0 0 14px rgba(251,191,36,0.08);
+    }
+    .neon-text { color: #fbbf24; text-shadow: 0 0 10px rgba(251,191,36,0.5); }
+    input, select {
+      background: rgba(3,3,6,0.88) !important;
+      color: #e2e8f0 !important;
+      border: 1px solid rgba(251,191,36,0.2) !important;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input:focus, select:focus {
+      outline: none !important;
+      border-color: rgba(251,191,36,0.65) !important;
+      box-shadow: 0 0 0 2px rgba(251,191,36,0.12) !important;
+    }
+    select option { background: #0a0a10; }
+    .btn-primary {
+      background: linear-gradient(135deg, #92400e, #fbbf24);
+      color: #000;
+      font-weight: 800;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+    .section-divider {
+      border: none;
+      border-top: 1px solid rgba(251,191,36,0.12);
+      margin: 1.25rem 0;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 9999px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      background: rgba(251,191,36,0.1);
+      color: #fbbf24;
+      border: 1px solid rgba(251,191,36,0.3);
+    }
+    table { border-collapse: separate; border-spacing: 0; }
+    thead th { position: sticky; top: 0; z-index: 10; }
+    tbody tr:hover td { background: rgba(251,191,36,0.04); }
+    .tab-btn { transition: color 0.2s, border-color 0.2s; }
+    .tab-btn.active {
+      color: #fbbf24;
+      border-bottom: 2px solid #fbbf24;
+    }
+    #toast {
+      transition: opacity 0.3s, transform 0.3s;
+    }
+    #toast.hidden { opacity: 0; transform: translateY(20px); pointer-events: none; }
+
+    /* ── Rank insignia ── */
+    .rank-icon { display:inline-flex; align-items:center; justify-content:center; }
+
+    /* ── Equipment Modal ── */
+    #equip-modal {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.95);
+      transition: opacity 0.15s, transform 0.15s;
+      width: 320px;
+    }
+    #equip-modal.visible {
+      opacity: 1;
+      transform: scale(1);
+      pointer-events: auto;
+    }
+    .equip-row { display:flex; justify-content:space-between; align-items:center; padding: 4px 0; border-bottom: 1px solid rgba(251,191,36,0.1); }
+    .equip-row:last-child { border-bottom: none; }
+    .equip-val { font-family: 'Courier New', monospace; color: #fbbf24; font-size: 0.8rem; }
+
+    /* ── Equipment input cards ── */
+    .equip-card {
+      text-align: center;
+      background: rgba(5,5,10,.7);
+      border: 1px solid rgba(251,191,36,.15);
+      border-radius: 14px;
+      padding: 10px 8px 8px;
+      transition: border-color .2s, box-shadow .2s, background .2s;
+    }
+    .equip-card:hover {
+      border-color: rgba(251,191,36,.55);
+      background: rgba(5,5,10,.9);
+      box-shadow: 0 0 18px rgba(251,191,36,.14);
+    }
+    .equip-img {
+      width: 38px; height: 38px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      margin: 0 auto 6px;
+      display: block;
+      filter: drop-shadow(0 0 5px rgba(251,191,36,.4));
+      transition: filter .2s;
+    }
+    .equip-card:hover .equip-img { filter: drop-shadow(0 0 11px rgba(251,191,36,.85)); }
+
+    /* ── Modal equipment cells ── */
+    .modal-equip-cell {
+      background: rgba(5,5,10,.6);
+      border: 1px solid rgba(251,191,36,.12);
+      border-radius: 10px;
+      padding: 6px 4px 5px;
+      transition: border-color .15s;
+    }
+    .modal-equip-cell:hover { border-color: rgba(251,191,36,.4); }
+    .modal-equip-img {
+      width: 26px; height: 26px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      margin: 0 auto 3px;
+      display: block;
+      filter: drop-shadow(0 0 3px rgba(251,191,36,.45));
+    }
+
+    /* ── PODIUMS ── */
+    :root {
+      --pod-gold:         #fbbf24;
+      --pod-gold-border:  rgba(251,191,36,.55);
+      --pod-gold-bg:      rgba(251,191,36,.08);
+      --pod-gold-glow:    rgba(251,191,36,.18);
+      --pod-silver:       #94a3b8;
+      --pod-silver-border:rgba(148,163,184,.42);
+      --pod-silver-bg:    rgba(148,163,184,.07);
+      --pod-bronze:       #c2784a;
+      --pod-bronze-border:rgba(194,120,74,.38);
+      --pod-bronze-bg:    rgba(194,120,74,.07);
+    }
+    .podiums-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+    .podium-block {
+      background: rgba(4,4,8,.82);
+      border: 1px solid rgba(251,191,36,.13);
+      border-radius: 16px;
+      padding: 1rem 1rem 0;
+      overflow: hidden;
+      backdrop-filter: blur(10px);
+    }
+    .podium-title {
+      display: flex; align-items: center; gap: .45rem;
+      font-size: .63rem; font-weight: 800;
+      letter-spacing: .14em; text-transform: uppercase;
+      color: var(--pod-gold);
+      margin-bottom: 1rem;
+      padding-bottom: .55rem;
+      border-bottom: 1px solid rgba(251,191,36,.1);
+    }
+    .podium-stage {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 3px;
+    }
+    .podium-place {
+      display: flex; flex-direction: column; align-items: center;
+      flex: 1; min-width: 0;
+    }
+    .podium-place.place-1 { order: 2; }
+    .podium-place.place-2 { order: 1; }
+    .podium-place.place-3 { order: 3; }
+    .podium-card {
+      display: flex; flex-direction: column; align-items: center;
+      gap: .28rem;
+      padding: .55rem .3rem .5rem;
+      border-radius: 10px; width: 100%; margin-bottom: 4px;
+      position: relative;
+      backdrop-filter: blur(6px);
+      transition: transform .15s, box-shadow .15s;
+      cursor: default;
+    }
+    .podium-card:hover { transform: translateY(-4px); }
+    .place-1 .podium-card {
+      background: var(--pod-gold-bg);
+      border: 1px solid var(--pod-gold-border);
+      box-shadow: 0 0 18px var(--pod-gold-glow), inset 0 1px 0 rgba(251,191,36,.1);
+    }
+    .place-2 .podium-card {
+      background: var(--pod-silver-bg);
+      border: 1px solid var(--pod-silver-border);
+      box-shadow: 0 0 10px rgba(148,163,184,.07);
+    }
+    .place-3 .podium-card {
+      background: var(--pod-bronze-bg);
+      border: 1px solid var(--pod-bronze-border);
+      box-shadow: 0 0 10px rgba(194,120,74,.07);
+    }
+    .podium-crown {
+      position: absolute; top: -12px;
+      font-size: 13px; line-height: 1;
+      filter: drop-shadow(0 0 5px rgba(251,191,36,.85));
+    }
+    .podium-avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .78rem; font-weight: 900;
+      font-family: 'Courier New', monospace;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .podium-avatar img {
+      width: 26px; height: 26px;
+      image-rendering: pixelated; display: block;
+    }
+    .place-1 .podium-avatar {
+      background: rgba(251,191,36,.13);
+      border: 2px solid rgba(251,191,36,.72);
+      color: var(--pod-gold);
+      box-shadow: 0 0 10px rgba(251,191,36,.25);
+    }
+    .place-2 .podium-avatar {
+      background: rgba(148,163,184,.1);
+      border: 2px solid rgba(148,163,184,.5);
+      color: var(--pod-silver);
+    }
+    .place-3 .podium-avatar {
+      background: rgba(194,120,74,.1);
+      border: 2px solid rgba(194,120,74,.48);
+      color: var(--pod-bronze);
+    }
+    .podium-nick {
+      font-size: .59rem; font-weight: 700; color: #e2e8f0;
+      text-align: center; max-width: 74px;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      letter-spacing: .02em;
+    }
+    .podium-value {
+      font-size: .64rem; font-weight: 900;
+      font-family: 'Courier New', monospace;
+      letter-spacing: .03em;
+      max-width: 74px;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      text-align: center;
+    }
+    .place-1 .podium-value { color: var(--pod-gold); }
+    .place-2 .podium-value { color: var(--pod-silver); }
+    .place-3 .podium-value { color: var(--pod-bronze); }
+    .podium-step {
+      width: 100%;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 5px 5px 0 0;
+    }
+    .podium-step-num {
+      font-size: .58rem; font-weight: 900;
+      font-family: 'Courier New', monospace; opacity: .85;
+    }
+    .place-1 .podium-step {
+      height: 70px;
+      background: linear-gradient(180deg, rgba(251,191,36,.16) 0%, rgba(251,191,36,.05) 100%);
+      border: 1px solid rgba(251,191,36,.28); border-bottom: none;
+      box-shadow: 0 -3px 14px rgba(251,191,36,.1);
+    }
+    .place-1 .podium-step-num { color: var(--pod-gold); }
+    .place-2 .podium-step {
+      height: 50px;
+      background: linear-gradient(180deg, rgba(148,163,184,.12) 0%, rgba(148,163,184,.04) 100%);
+      border: 1px solid rgba(148,163,184,.22); border-bottom: none;
+    }
+    .place-2 .podium-step-num { color: var(--pod-silver); }
+    .place-3 .podium-step {
+      height: 36px;
+      background: linear-gradient(180deg, rgba(194,120,74,.12) 0%, rgba(194,120,74,.04) 100%);
+      border: 1px solid rgba(194,120,74,.22); border-bottom: none;
+    }
+    .place-3 .podium-step-num { color: var(--pod-bronze); }
+    .podium-no-data {
+      align-self: center; width: 100%;
+      text-align: center; color: #374151;
+      font-size: .68rem; padding: 2.5rem 0;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body class="star-bg min-h-screen text-slate-200 font-sans relative">
+
+  <!-- ─── TOAST NOTIFICATION ─── -->
+  <div id="toast" class="hidden fixed bottom-6 right-6 z-50 px-5 py-3 rounded-xl glass neon-border text-sm font-medium"></div>
+
+  <!-- ─── HEADER ─── -->
+  <header class="relative z-10 py-8 px-4 text-center">
+
+    <!-- decorative top rule -->
+    <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:20px;opacity:.75">
+      <div style="height:1px;width:90px;background:linear-gradient(to right,transparent,#fbbf24)"></div>
+      <svg width="13" height="13" viewBox="0 0 14 14" fill="#fbbf24"><polygon points="7,0 8.5,5.5 14,7 8.5,8.5 7,14 5.5,8.5 0,7 5.5,5.5"/></svg>
+      <svg width="8" height="8" viewBox="0 0 8 8" fill="#f59e0b"><polygon points="4,0 5,3 8,4 5,5 4,8 3,5 0,4 3,3"/></svg>
+      <svg width="13" height="13" viewBox="0 0 14 14" fill="#fbbf24"><polygon points="7,0 8.5,5.5 14,7 8.5,8.5 7,14 5.5,8.5 0,7 5.5,5.5"/></svg>
+      <div style="height:1px;width:90px;background:linear-gradient(to left,transparent,#fbbf24)"></div>
+    </div>
+
+    <!-- framed title block -->
+    <div style="display:inline-block;position:relative;padding:22px 52px 20px;background:rgba(0,0,0,.82);border:2px solid #111;box-shadow:0 0 0 1px rgba(251,191,36,.55),0 0 0 4px rgba(0,0,0,.9),0 0 0 5px rgba(251,191,36,.2),0 0 50px rgba(251,191,36,.12)">
+      <!-- corner ornaments -->
+      <span style="position:absolute;top:-1px;left:-1px;width:14px;height:14px;border-top:2px solid #fbbf24;border-left:2px solid #fbbf24"></span>
+      <span style="position:absolute;top:-1px;right:-1px;width:14px;height:14px;border-top:2px solid #fbbf24;border-right:2px solid #fbbf24"></span>
+      <span style="position:absolute;bottom:-1px;left:-1px;width:14px;height:14px;border-bottom:2px solid #fbbf24;border-left:2px solid #fbbf24"></span>
+      <span style="position:absolute;bottom:-1px;right:-1px;width:14px;height:14px;border-bottom:2px solid #fbbf24;border-right:2px solid #fbbf24"></span>
+
+      <!-- [ORO] tag -->
+      <div style="margin-bottom:8px">
+        <span style="display:inline-block;background:#000;border:1px solid #fbbf24;color:#fbbf24;padding:2px 12px;font-size:.62rem;font-weight:900;letter-spacing:.22em;font-family:monospace;box-shadow:0 0 8px rgba(251,191,36,.2)">[ORO]</span>
+      </div>
+
+      <!-- main title -->
+      <h1 style="font-size:1.95rem;font-weight:900;letter-spacing:.2em;text-transform:uppercase;background:linear-gradient(180deg,#fde68a 0%,#fbbf24 50%,#b45309 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.1;margin-bottom:10px">CAZADORES DE ORO</h1>
+
+      <!-- subtitle -->
+      <p style="font-size:.58rem;letter-spacing:.28em;color:#57534e;text-transform:uppercase;font-family:monospace">Registro de Equipamiento &bull; Classic 2008</p>
+    </div>
+
+    <!-- decorative bottom rule -->
+    <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:20px;opacity:.75">
+      <div style="height:1px;width:90px;background:linear-gradient(to right,transparent,#fbbf24)"></div>
+      <div style="width:5px;height:5px;background:#fbbf24;transform:rotate(45deg)"></div>
+      <svg width="8" height="8" viewBox="0 0 8 8" fill="#f59e0b"><polygon points="4,0 5,3 8,4 5,5 4,8 3,5 0,4 3,3"/></svg>
+      <div style="width:5px;height:5px;background:#fbbf24;transform:rotate(45deg)"></div>
+      <div style="height:1px;width:90px;background:linear-gradient(to left,transparent,#fbbf24)"></div>
+    </div>
+
+    <div id="user-status" class="mt-4 flex items-center justify-center gap-3 hidden">
+      <span class="text-slate-400 text-sm">Sesión activa:</span>
+      <span id="active-nick" class="badge"></span>
+      <button id="logout-btn" class="text-xs text-slate-500 hover:text-red-400 underline transition-colors">Cerrar sesión</button>
+    </div>
+  </header>
+
+  <!-- ─── MAIN CONTAINER ─── -->
+  <main class="relative z-10 max-w-5xl mx-auto px-4 pb-16">
+
+    <!-- ══════════════════════════════════════════
+         TABS NAV
+    ══════════════════════════════════════════ -->
+    <div class="flex gap-6 border-b mb-6" style="border-color:rgba(251,191,36,.2)">
+      <button class="tab-btn active pb-3 text-sm font-semibold tracking-wide uppercase" data-tab="auth">Acceso</button>
+      <button class="tab-btn pb-3 text-sm font-semibold tracking-wide uppercase text-slate-500" data-tab="profile">Mi Perfil</button>
+      <button class="tab-btn pb-3 text-sm font-semibold tracking-wide uppercase text-slate-500" data-tab="dashboard">Dashboard del Clan</button>
+      <button class="tab-btn pb-3 text-sm font-semibold tracking-wide uppercase text-slate-500 ml-auto" data-tab="admin" style="color:#7f1d1d">Admin</button>
+      <a href="wiki.html" target="_blank"
+        style="display:inline-flex;align-items:center;gap:.35rem;margin-bottom:.6rem;padding:.3rem .85rem;background:rgba(251,191,36,.07);border:1px solid rgba(251,191,36,.3);border-radius:.5rem;color:#fbbf24;font-size:.65rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;transition:background .2s,box-shadow .2s;white-space:nowrap;align-self:flex-end"
+        onmouseover="this.style.background='rgba(251,191,36,.18)';this.style.boxShadow='0 0 10px rgba(251,191,36,.15)'"
+        onmouseout="this.style.background='rgba(251,191,36,.07)';this.style.boxShadow='none'">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        Wiki
+      </a>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         TAB: AUTH (Login / Register)
+    ══════════════════════════════════════════ -->
+    <section id="tab-auth" class="tab-panel">
+      <div class="max-w-md mx-auto glass rounded-2xl p-8 neon-border">
+        <h2 class="text-xl font-bold neon-text mb-1">Identificación de Piloto</h2>
+        <p class="text-slate-400 text-sm mb-6">Ingresa tu Nick exactamente como aparece en el juego. Si no existe, se creará tu perfil automáticamente.</p>
+
+        <div class="mb-5">
+          <label class="block text-xs uppercase tracking-widest text-slate-400 mb-2">Nombre en el Juego (Nick)</label>
+          <input id="nick-input" type="text" maxlength="40" placeholder="Ej: xX_DarkPilot_Xx"
+            class="w-full rounded-lg px-4 py-3 text-sm focus:outline-none" />
+          <p id="nick-error" class="text-red-400 text-xs mt-1 hidden"></p>
+        </div>
+
+        <button id="auth-btn" class="btn-primary w-full py-3 rounded-xl text-sm font-bold tracking-widest uppercase">
+          Entrar / Registrarse
+        </button>
+
+        <div id="auth-loading" class="hidden text-center mt-4 text-slate-400 text-sm animate-pulse">Verificando piloto...</div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         TAB: PROFILE (Formulario de equipamiento)
+    ══════════════════════════════════════════ -->
+    <section id="tab-profile" class="tab-panel hidden">
+      <div class="glass rounded-2xl p-6 md:p-8 neon-border">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6 gap-3">
+          <div>
+            <h2 class="text-xl font-bold neon-text">Ficha de Piloto</h2>
+            <p id="profile-subtitle" class="text-slate-400 text-sm mt-1">Actualiza tu equipamiento. Los cambios se guardan en tiempo real.</p>
+          </div>
+          <div id="last-updated-badge" class="hidden">
+            <span class="text-xs text-slate-500 uppercase tracking-widest">Última actualización</span>
+            <p id="last-updated-text" class="text-amber-400 text-sm font-mono mt-0.5"></p>
+          </div>
+        </div>
+
+        <form id="profile-form" class="space-y-6" novalidate>
+
+          <!-- ── Información general ── -->
+          <div>
+            <h3 class="text-xs uppercase tracking-widest text-slate-500 mb-3">Información General</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Nave</label>
+                <select id="ship" class="w-full rounded-lg px-3 py-2.5 text-sm">
+                  <option value="">— Seleccionar —</option>
+                  <option>Phoenix</option><option>Yamato</option><option>Leonov</option>
+                  <option>Defcom</option><option>Liberator</option><option>Piranha</option>
+                  <option>Nostromo</option><option>BigBoy</option><option>Vengeance</option>
+                  <option>Goliath</option>
+                </select>
+                <div id="ship-preview" class="mt-2 hidden" style="text-align:center">
+                  <img id="ship-preview-img" src="" alt="" style="width:60px;height:60px;object-fit:contain;image-rendering:pixelated;margin:0 auto;filter:drop-shadow(0 0 10px rgba(56,189,248,.55));transition:filter .3s" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Nivel (1–24)</label>
+                <input id="level" type="number" min="1" max="24" placeholder="1"
+                  class="w-full rounded-lg px-3 py-2.5 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Rango</label>
+                <select id="rank" class="w-full rounded-lg px-3 py-2.5 text-sm">
+                  <option value="">— Seleccionar —</option>
+                  <option>Basic Space Pilot</option><option>Space Pilot</option>
+                  <option>Chief Space Pilot</option><option>Basic Sergeant</option>
+                  <option>Sergeant</option><option>Chief Sergeant</option>
+                  <option>Basic Lieutenant</option><option>Lieutenant</option>
+                  <option>Chief Lieutenant</option><option>Basic Captain</option>
+                  <option>Captain</option><option>Chief Captain</option>
+                  <option>Basic Major</option><option>Major</option>
+                  <option>Chief Major</option><option>Basic Colonel</option>
+                  <option>Colonel</option><option>Chief Colonel</option>
+                  <option>Basic General</option><option>General</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <hr class="section-divider" />
+
+          <!-- ── Lásers ── -->
+          <div>
+            <h3 class="text-xs uppercase tracking-widest text-slate-500 mb-3">Lásers</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              <div class="equip-card">
+                <img src="mp1.png" alt="MP-1" class="equip-img">
+                <label class="block text-xs text-slate-400 mb-1">MP-1</label>
+                <input id="laser-mp1" type="number" min="0" placeholder="0" class="w-full rounded-lg px-3 py-2.5 text-sm" />
+              </div>
+              <div class="equip-card">
+                <img src="f1.png" alt="LF-1" class="equip-img">
+                <label class="block text-xs text-slate-400 mb-1">LF-1</label>
+                <input id="laser-lf1" type="number" min="0" placeholder="0" class="w-full rounded-lg px-3 py-2.5 text-sm" />
+              </div>
+              <div class="equip-card">
+                <img src="lf2.png" alt="LF-2" class="equip-img">
+                <label class="block text-xs text-slate-400 mb-1">LF-2</label>
+                <input id="laser-lf2" type="number" min="0" placeholder="0" class="w-full rounded-lg px-3 py-2.5 text-sm" />
+              </div>
+              <div class="equip-card">
+                <img src="lf3.png" alt="LF-3" class="equip-img">
+                <label class="block text-xs text-slate-400 mb-1">LF-3</label>
+                <input id="laser-lf3" type="number" min="0" placeholder="0" class="w-full rounded-lg px-3 py-2.5 text-sm" />
+              </div>
+            </div>
+            <p id="laser-error" class="text-red-400 text-xs mt-2 hidden"></p>
+            <p id="laser-count" class="text-slate-500 text-xs mt-1">Total: 0 / 31</p>
+          </div>
+
+          <hr class="section-divider" />
+
+          <!-- ── Escudos ── -->
+          <div>
+            <h3 class="text-xs uppercase tracking-widest text-slate-500 mb-3">Escudos</h3>
+            <div class="grid grid-cols-1 gap-4">
+              <div>
+                <p class="text-xs text-slate-500 mb-2">Escudos de Créditos</p>
+                <div class="grid grid-cols-3 gap-4">
+                  <div>
+                    <label class="block text-xs text-slate-400 mb-1">SG3N-A01</label>
+                    <input id="shield-a01" type="number" min="0" placeholder="0" class="w-full rounded-lg px-3 py-2.5 text-sm" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-slate-400 mb-1">SG3N-A02</label>
+                    <input id="shield-a02" type="number" min="0" placeholder="0" class="w-full rounded-lg px-3 py-2.5 text-sm" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-slate-400 mb-1">SG3N-A03</label>
+                    <input id="shield-a03" type="number" min="0" placeholder="0" class="w-full rounded-lg px-3 py-2.5 text-sm" />
+                  </div>
+                </div>
+              </div>
+              <div>
+                <p class="text-xs text-slate-500 mb-2">Escudos de Uridium</p>
+                <div class="grid grid-cols-2 gap-4">
+                  <div class="equip-card">
+                    <img src="bo1.png" alt="B01" class="equip-img">
+                    <label class="block text-xs text-slate-400 mb-1">SG3N-B01</label>
+                    <input id="shield-b01" type="number" min="0" placeholder="0" class="w-full rounded-lg px-3 py-2.5 text-sm" />
+                  </div>
+                  <div class="equip-card">
+                    <img src="bo2.png" alt="B02" class="equip-img">
+                    <label class="block text-xs text-slate-400 mb-1">SG3N-B02</label>
+                    <input id="shield-b02" type="number" min="0" placeholder="0" class="w-full rounded-lg px-3 py-2.5 text-sm" />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <p id="shield-error" class="text-red-400 text-xs mt-2 hidden"></p>
+            <p id="shield-count" class="text-slate-500 text-xs mt-1">Total: 0 / 16</p>
+          </div>
+
+          <hr class="section-divider" />
+
+          <!-- ── Vants / Drones ── -->
+          <div>
+            <h3 class="text-xs uppercase tracking-widest text-slate-500 mb-3">Vants / Drones</h3>
+            <p class="text-xs text-slate-500 mb-3">La suma de Flax + Iris no puede superar 8 drones en total.</p>
+            <div class="grid grid-cols-2 gap-4 max-w-xs">
+              <div class="equip-card">
+                <img src="flax.png" alt="Flax" class="equip-img">
+                <label class="block text-xs text-slate-400 mb-1">Flax</label>
+                <input id="drone-flax" type="number" min="0" max="8" placeholder="0" class="w-full rounded-lg px-3 py-2.5 text-sm" />
+              </div>
+              <div class="equip-card">
+                <img src="iris.png" alt="Iris" class="equip-img">
+                <label class="block text-xs text-slate-400 mb-1">Iris</label>
+                <input id="drone-iris" type="number" min="0" max="8" placeholder="0" class="w-full rounded-lg px-3 py-2.5 text-sm" />
+              </div>
+            </div>
+            <p id="drone-error" class="text-red-400 text-xs mt-2 hidden"></p>
+            <p id="drone-count" class="text-slate-500 text-xs mt-1">Total: 0 / 8</p>
+          </div>
+
+          <hr class="section-divider" />
+
+          <!-- ── Puntuación Full ── -->
+          <div>
+            <h3 class="text-xs uppercase tracking-widest text-slate-500 mb-3">Puntuación Full</h3>
+            <div class="flex items-center gap-3">
+              <div class="flex-1 rounded-full overflow-hidden" style="height:10px;background:rgba(30,41,59,.8)">
+                <div id="profile-score-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#92400e,#fbbf24);border-radius:9999px;transition:width .4s ease"></div>
+              </div>
+              <p id="profile-score-pct" class="text-slate-400 text-sm font-mono font-bold whitespace-nowrap">0% Full</p>
+            </div>
+            <p id="profile-score" class="text-slate-500 text-xs mt-1 font-mono">0.0 / 68 pts</p>
+          </div>
+
+          <hr class="section-divider" />
+
+          <!-- ── Submit ── -->
+          <div class="flex items-center gap-4">
+            <button type="submit" id="save-btn" class="btn-primary px-8 py-3 rounded-xl text-sm font-bold tracking-widest uppercase">
+              Guardar Equipamiento
+            </button>
+            <div id="save-loading" class="hidden text-slate-400 text-sm animate-pulse">Guardando...</div>
+          </div>
+
+        </form>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         TAB: DASHBOARD
+    ══════════════════════════════════════════ -->
+    <section id="tab-dashboard" class="tab-panel hidden">
+      <div class="glass rounded-2xl p-6 md:p-8 neon-border">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-3">
+          <div>
+            <h2 class="text-xl font-bold neon-text">Dashboard del Clan</h2>
+            <p class="text-slate-400 text-sm mt-1">Todos los pilotos registrados, ordenados por última actividad.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-slate-500 uppercase tracking-widest">Miembros:</span>
+            <span id="member-count" class="badge text-base px-3 py-1">0</span>
+          </div>
+        </div>
+
+        <!-- ── PODIUMS ── -->
+        <div class="podiums-grid">
+          <div class="podium-block">
+            <h3 class="podium-title">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              Top Full %
+            </h3>
+            <div class="podium-stage" id="podium-full"><div class="podium-no-data">Cargando...</div></div>
+          </div>
+          <div class="podium-block">
+            <h3 class="podium-title">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+              Top Rango
+            </h3>
+            <div class="podium-stage" id="podium-rank"><div class="podium-no-data">Cargando...</div></div>
+          </div>
+          <div class="podium-block">
+            <h3 class="podium-title">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              Top Nivel
+            </h3>
+            <div class="podium-stage" id="podium-level"><div class="podium-no-data">Cargando...</div></div>
+          </div>
+        </div>
+
+        <div id="dashboard-loading" class="text-center py-12 text-slate-500 animate-pulse">Cargando pilotos...</div>
+
+        <div id="dashboard-table-wrapper" class="hidden overflow-x-auto rounded-xl">
+          <p class="text-xs text-slate-600 mb-3 italic">Pasa el cursor sobre un piloto para ver su equipamiento completo.</p>
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="text-left" style="background: rgba(11,15,30,0.95);">
+                <th class="px-4 py-3 text-xs uppercase tracking-widest text-slate-400 font-semibold border-b border-slate-700/50">Piloto</th>
+                <th class="px-4 py-3 text-xs uppercase tracking-widest text-slate-400 font-semibold border-b border-slate-700/50">Nave</th>
+                <th class="px-4 py-3 text-xs uppercase tracking-widest text-slate-400 font-semibold border-b border-slate-700/50">Rango</th>
+                <th class="px-4 py-3 text-xs uppercase tracking-widest text-slate-400 font-semibold border-b border-slate-700/50">Nivel</th>
+                <th class="px-4 py-3 text-xs uppercase tracking-widest text-slate-400 font-semibold border-b border-slate-700/50">% Full</th>
+                <th class="px-4 py-3 text-xs uppercase tracking-widest text-slate-400 font-semibold border-b border-slate-700/50">Última Actualización</th>
+              </tr>
+            </thead>
+            <tbody id="dashboard-body" class="divide-y divide-slate-700/30">
+            </tbody>
+          </table>
+          <div id="dashboard-empty" class="hidden text-center py-12 text-slate-600">No hay pilotos registrados todavía.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════
+         TAB: ADMIN
+    ════════════════════════════════════════════ -->
+    <section id="tab-admin" class="tab-panel hidden">
+
+      <!-- Login -->
+      <div id="admin-login" class="max-w-sm mx-auto">
+        <div class="glass rounded-2xl p-8" style="border:1px solid rgba(239,68,68,.3);box-shadow:0 0 20px rgba(239,68,68,.06)">
+          <div style="text-align:center;margin-bottom:1.5rem">
+            <div style="display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);margin-bottom:.75rem">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+            </div>
+            <h2 style="font-size:1.05rem;font-weight:700;color:#f87171">Panel Administrativo</h2>
+            <p style="font-size:.72rem;color:#64748b;margin-top:.25rem">Acceso restringido · Solo administradores</p>
+          </div>
+          <form id="admin-login-form" novalidate>
+            <label class="block text-xs text-slate-400 mb-1">Usuario</label>
+            <input id="admin-user" type="text" autocomplete="off" placeholder="Usuario admin"
+              class="w-full rounded-lg px-3 py-2.5 text-sm mb-3" />
+            <label class="block text-xs text-slate-400 mb-1">Contraseña</label>
+            <input id="admin-pass" type="password" autocomplete="off" placeholder="Contraseña"
+              class="w-full rounded-lg px-3 py-2.5 text-sm" />
+            <p id="admin-error" class="hidden text-red-400 text-xs mt-2"></p>
+            <button type="submit"
+              style="width:100%;margin-top:1rem;padding:.75rem;border-radius:.75rem;font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.1em;background:rgba(239,68,68,.15);color:#f87171;border:1px solid rgba(239,68,68,.35);cursor:pointer;transition:all .2s"
+              onmouseover="this.style.background='rgba(239,68,68,.3)'" onmouseout="this.style.background='rgba(239,68,68,.15)'">
+              Ingresar al Panel
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Management panel -->
+      <div id="admin-panel" class="hidden">
+        <div class="glass rounded-2xl p-6" style="border:1px solid rgba(239,68,68,.25);box-shadow:0 0 18px rgba(239,68,68,.05)">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:1.25rem">
+            <div>
+              <h2 style="font-size:1.1rem;font-weight:700;color:#f87171">Gestión de Pilotos</h2>
+              <p style="font-size:.7rem;color:#64748b;margin-top:.2rem">Elimina perfiles del clan · acción irreversible</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:.75rem">
+              <button id="admin-refresh-btn"
+                style="padding:.4rem .9rem;border-radius:.5rem;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;background:rgba(251,191,36,.08);color:#fbbf24;border:1px solid rgba(251,191,36,.25);cursor:pointer;transition:all .15s"
+                onmouseover="this.style.background='rgba(251,191,36,.18)'" onmouseout="this.style.background='rgba(251,191,36,.08)'">
+                Actualizar lista
+              </button>
+              <button id="admin-logout-btn"
+                style="padding:.4rem .9rem;border-radius:.5rem;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;background:rgba(239,68,68,.08);color:#f87171;border:1px solid rgba(239,68,68,.2);cursor:pointer;transition:all .15s"
+                onmouseover="this.style.background='rgba(239,68,68,.18)'" onmouseout="this.style.background='rgba(239,68,68,.08)'">
+                Cerrar sesión admin
+              </button>
+            </div>
+          </div>
+          <div style="border-bottom:1px solid rgba(239,68,68,.1);margin-bottom:.5rem;padding-bottom:.5rem;display:grid;grid-template-columns:1fr 80px 60px 55px 90px;gap:1rem">
+            <span style="font-size:.6rem;text-transform:uppercase;letter-spacing:.1em;color:#475569;font-weight:700">Piloto</span>
+            <span style="font-size:.6rem;text-transform:uppercase;letter-spacing:.1em;color:#475569;font-weight:700">Nave</span>
+            <span style="font-size:.6rem;text-transform:uppercase;letter-spacing:.1em;color:#475569;font-weight:700">Nivel</span>
+            <span style="font-size:.6rem;text-transform:uppercase;letter-spacing:.1em;color:#475569;font-weight:700">% Full</span>
+            <span style="font-size:.6rem;text-transform:uppercase;letter-spacing:.1em;color:#475569;font-weight:700">Acción</span>
+          </div>
+          <div id="admin-member-list" style="min-height:60px"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ── Equipment hover modal ── -->
+  <div id="equip-modal" class="glass rounded-2xl p-5" style="border:1px solid rgba(251,191,36,0.3); box-shadow: 0 0 30px rgba(251,191,36,0.12);">
+    <div class="flex items-center gap-3 mb-4">
+      <img id="modal-rank-img" src="" alt="" width="38" height="38" style="image-rendering:pixelated;flex-shrink:0;filter:drop-shadow(0 0 5px rgba(251,191,36,.4))" />
+      <div class="flex-1 min-w-0">
+        <p id="modal-nick" class="font-bold text-amber-400 text-base"></p>
+        <p id="modal-rank" class="text-slate-400 text-xs"></p>
+        <p id="modal-score" class="text-xs font-mono font-bold mt-0.5"></p>
+      </div>
+      <div class="ml-auto text-right">
+        <img id="modal-ship-img" src="" alt="" width="44" height="44" style="image-rendering:pixelated;display:none;margin:0 0 3px auto;filter:drop-shadow(0 0 7px rgba(251,191,36,.6))" />
+        <p class="text-xs text-slate-500">Nave</p>
+        <p id="modal-ship" class="text-slate-200 text-sm font-semibold"></p>
+      </div>
+    </div>
+    <div style="border-top:1px solid rgba(56,189,248,0.1); padding-top:12px;">
+      <p class="text-xs uppercase tracking-widest text-slate-500 mb-2">Lásers</p>
+      <div class="grid grid-cols-4 gap-2 mb-3">
+        <div class="text-center modal-equip-cell"><img src="mp1.png" alt="MP-1" class="modal-equip-img"><p class="text-slate-500 text-xs">MP-1</p><p id="m-mp1" class="equip-val text-center">0</p></div>
+        <div class="text-center modal-equip-cell"><img src="f1.png" alt="LF-1" class="modal-equip-img"><p class="text-slate-500 text-xs">LF-1</p><p id="m-lf1" class="equip-val text-center">0</p></div>
+        <div class="text-center modal-equip-cell"><img src="lf2.png" alt="LF-2" class="modal-equip-img"><p class="text-slate-500 text-xs">LF-2</p><p id="m-lf2" class="equip-val text-center">0</p></div>
+        <div class="text-center modal-equip-cell"><img src="lf3.png" alt="LF-3" class="modal-equip-img"><p class="text-slate-500 text-xs">LF-3</p><p id="m-lf3" class="equip-val text-center">0</p></div>
+      </div>
+      <p class="text-xs uppercase tracking-widest text-slate-500 mb-2">Escudos Créditos</p>
+      <div class="grid grid-cols-3 gap-2 mb-3">
+        <div class="text-center"><p class="text-slate-500 text-xs">A01</p><p id="m-a01" class="equip-val text-center">0</p></div>
+        <div class="text-center"><p class="text-slate-500 text-xs">A02</p><p id="m-a02" class="equip-val text-center">0</p></div>
+        <div class="text-center"><p class="text-slate-500 text-xs">A03</p><p id="m-a03" class="equip-val text-center">0</p></div>
+      </div>
+      <p class="text-xs uppercase tracking-widest text-slate-500 mb-2">Escudos Uridium</p>
+      <div class="grid grid-cols-2 gap-2 mb-3">
+        <div class="text-center modal-equip-cell"><img src="bo1.png" alt="B01" class="modal-equip-img"><p class="text-slate-500 text-xs">B01</p><p id="m-b01" class="equip-val text-center">0</p></div>
+        <div class="text-center modal-equip-cell"><img src="bo2.png" alt="B02" class="modal-equip-img"><p class="text-slate-500 text-xs">B02</p><p id="m-b02" class="equip-val text-center">0</p></div>
+      </div>
+      <p class="text-xs uppercase tracking-widest text-slate-500 mb-2">Drones</p>
+      <div class="grid grid-cols-2 gap-2">
+        <div class="text-center modal-equip-cell"><img src="flax.png" alt="Flax" class="modal-equip-img"><p class="text-slate-500 text-xs">Flax</p><p id="m-flax" class="equip-val text-center">0</p></div>
+        <div class="text-center modal-equip-cell"><img src="iris.png" alt="Iris" class="modal-equip-img"><p class="text-slate-500 text-xs">Iris</p><p id="m-iris" class="equip-val text-center">0</p></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -403,6 +403,119 @@ function populatePodiums(members) {
   if (el3) el3.innerHTML = makePodiumHTML(byLevel, m => `Nv. ${m.level}`);
 }
 
+// ── DASHBOARD SORT STATE ──────────────────────────────────
+let sortCol = 'updatedAt';
+let sortDir = 'desc';
+let membersLatest = [];
+
+function sortMembers(list) {
+  return [...list].sort((a, b) => {
+    let av, bv;
+    switch (sortCol) {
+      case 'nick':
+        av = (a.id || '').toLowerCase();
+        bv = (b.id || '').toLowerCase();
+        break;
+      case 'ship':
+        av = SHIP_POINTS[a.ship] || 0;
+        bv = SHIP_POINTS[b.ship] || 0;
+        break;
+      case 'rank':
+        av = RANK_MAP[a.rank] || 0;
+        bv = RANK_MAP[b.rank] || 0;
+        break;
+      case 'level':
+        av = a.level ?? -1;
+        bv = b.level ?? -1;
+        break;
+      case 'full':
+        av = fullPct(a);
+        bv = fullPct(b);
+        break;
+      case 'updatedAt': {
+        const at = a.updatedAt ? (a.updatedAt.toDate ? a.updatedAt.toDate() : new Date(a.updatedAt)) : new Date(0);
+        const bt = b.updatedAt ? (b.updatedAt.toDate ? b.updatedAt.toDate() : new Date(b.updatedAt)) : new Date(0);
+        av = at.getTime();
+        bv = bt.getTime();
+        break;
+      }
+      default: return 0;
+    }
+    if (av < bv) return sortDir === 'asc' ? -1 : 1;
+    if (av > bv) return sortDir === 'asc' ? 1 : -1;
+    return 0;
+  });
+}
+
+function updateSortIndicators() {
+  document.querySelectorAll('th[data-col]').forEach(th => {
+    const arrow = th.querySelector('.sort-indicator');
+    if (!arrow) return;
+    if (th.dataset.col === sortCol) {
+      arrow.textContent = sortDir === 'asc' ? '▲' : '▼';
+      th.style.color = '#fbbf24';
+    } else {
+      arrow.textContent = '';
+      th.style.color = '';
+    }
+  });
+}
+
+function renderMembersRows(members) {
+  const tbody = $("dashboard-body");
+  tbody.innerHTML = "";
+  const sorted = sortMembers(members);
+  sorted.forEach((m) => {
+    membersCache[m.id] = m;
+    const ts = m.updatedAt
+      ? (m.updatedAt.toDate ? m.updatedAt.toDate() : new Date(m.updatedAt))
+      : null;
+    const dateStr = ts ? formatDate(ts) : "—";
+    const isCurrentUser = m.id === currentNick;
+    const pct = fullPct(m);
+    const pctColor = pct >= 80 ? "#fbbf24" : pct >= 50 ? "#f59e0b" : "#94a3b8";
+    const tr = document.createElement("tr");
+    tr.style.cursor = "pointer";
+    tr.dataset.nick = m.id;
+    tr.innerHTML = `
+      <td class="px-4 py-3 font-semibold ${isCurrentUser ? "text-sky-400" : "text-slate-200"}">
+        ${escapeHtml(m.id)}${isCurrentUser ? ' <span class="badge ml-1">Tú</span>' : ""}
+      </td>
+      <td class="px-4 py-3 text-slate-300">${escapeHtml(m.ship || "—")}</td>
+      <td class="px-4 py-3 text-slate-300 text-xs">
+        <div class="flex items-center gap-2">
+          <span class="flex-shrink-0">${rankImg(m.rank || "", 24)}</span>
+          <span>${escapeHtml(m.rank || "—")}</span>
+        </div>
+      </td>
+      <td class="px-4 py-3 text-slate-400">${m.level ?? "—"}</td>
+      <td class="px-4 py-3 font-mono font-bold text-sm" style="color:${pctColor}">${pct}%</td>
+      <td class="px-4 py-3 text-slate-500 font-mono text-xs">${escapeHtml(dateStr)}</td>
+    `;
+    tr.addEventListener("mouseenter", (e) => showEquipModal(m.id, e));
+    tr.addEventListener("mouseleave", hideEquipModal);
+    tr.addEventListener("mousemove", positionModal);
+    tbody.appendChild(tr);
+  });
+}
+
+function setupDashboardSort() {
+  document.querySelectorAll('th[data-col]').forEach(th => {
+    th.addEventListener('click', () => {
+      const col = th.dataset.col;
+      if (sortCol === col) {
+        sortDir = sortDir === 'desc' ? 'asc' : 'desc';
+      } else {
+        sortCol = col;
+        sortDir = 'desc';
+      }
+      updateSortIndicators();
+      if (membersLatest.length > 0) renderMembersRows(membersLatest);
+    });
+  });
+  updateSortIndicators();
+}
+
 // ── DASHBOARD ─────────────────────────────────────────────
 function loadDashboard() {
   if (dashboardUnsubscribe) return;
@@ -423,45 +536,12 @@ function loadDashboard() {
       });
 
       $("member-count").textContent = members.length;
-      const tbody = $("dashboard-body");
-      tbody.innerHTML = "";
 
       if (members.length === 0) { show($("dashboard-empty")); return; }
       hide($("dashboard-empty"));
 
-      members.forEach((m) => {
-        membersCache[m.id] = m;
-        const ts = m.updatedAt
-          ? (m.updatedAt.toDate ? m.updatedAt.toDate() : new Date(m.updatedAt))
-          : null;
-        const dateStr = ts ? formatDate(ts) : "—";
-        const isCurrentUser = m.id === currentNick;
-        const pct = fullPct(m);
-        const pctColor = pct >= 80 ? "#fbbf24" : pct >= 50 ? "#f59e0b" : "#94a3b8";
-
-        const tr = document.createElement("tr");
-        tr.style.cursor = "pointer";
-        tr.dataset.nick = m.id;
-        tr.innerHTML = `
-          <td class="px-4 py-3 font-semibold ${isCurrentUser ? "text-sky-400" : "text-slate-200"}">
-            ${escapeHtml(m.id)}${isCurrentUser ? ' <span class="badge ml-1">Tú</span>' : ""}
-          </td>
-          <td class="px-4 py-3 text-slate-300">${escapeHtml(m.ship || "—")}</td>
-          <td class="px-4 py-3 text-slate-300 text-xs">
-            <div class="flex items-center gap-2">
-              <span class="flex-shrink-0">${rankImg(m.rank || "", 24)}</span>
-              <span>${escapeHtml(m.rank || "—")}</span>
-            </div>
-          </td>
-          <td class="px-4 py-3 text-slate-400">${m.level ?? "—"}</td>
-          <td class="px-4 py-3 font-mono font-bold text-sm" style="color:${pctColor}">${pct}%</td>
-          <td class="px-4 py-3 text-slate-500 font-mono text-xs">${escapeHtml(dateStr)}</td>
-        `;
-        tr.addEventListener("mouseenter", (e) => showEquipModal(m.id, e));
-        tr.addEventListener("mouseleave", hideEquipModal);
-        tr.addEventListener("mousemove", positionModal);
-        tbody.appendChild(tr);
-      });
+      membersLatest = members;
+      renderMembersRows(membersLatest);
       populatePodiums(members);
     },
     (err) => {
@@ -665,6 +745,8 @@ async function deleteMember(nick) {
 }
 
 // ── AUTO-LOGIN FROM CACHE ──────────────────────────────────
+setupDashboardSort();
+
 (async () => {
   const savedNick = localStorage.getItem('do_nick');
   if (savedNick) {
